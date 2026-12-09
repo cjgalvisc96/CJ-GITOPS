@@ -17,7 +17,10 @@
 ├── gitops-apps/          Kustomize manifests Argo CD reconciles
 │   ├── platform/         namespaces, ConfigMap, RBAC, ClusterSecretStore
 │   └── observability/    OTel collector/agent, Prometheus, Loki, Tempo, Grafana
-└── docs/                 this documentation (MkDocs)
+├── docs/                 this documentation (MkDocs)
+├── CLAUDE.md             AI-assistant entry point: golden rules + everyday commands
+├── .claude/              Claude Code harness: rules, skills, commands (/quality-gate, …)
+└── .agents/              role charters (lead, architect, developer, tester, devops, sre — role.md)
 ```
 
 ## Conventions
