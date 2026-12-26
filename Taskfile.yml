@@ -323,4 +323,4 @@ tasks:
   docs:build:
     desc: Build the static documentation site into site/
     cmds:
-      - '{{.MKDOCS}} build'
+      - '{{.MKDOCS}} build --strict'

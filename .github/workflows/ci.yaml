@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MISE_AUTO_INSTALL: "false"
+
+jobs:
+  validate:
+    name: Kustomize · Scripts · Terraform · Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Tool versions come from mise.toml, as they do locally.
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: task kustomize terraform uv
+      - name: Render every overlay
+        run: task validate:kustomize
+      # Not `task validate:scripts`: it reports shellcheck findings without failing.
+      - name: Lint the shell scripts
+        if: always()
+        run: |
+          bash -n install.sh prune.sh lib/common.sh
+          shellcheck -x -S warning install.sh prune.sh lib/common.sh
+      - name: Terraform format and validate
+        if: always()
+        run: |
+          terraform fmt -check -recursive infra/terraform
+          terraform -chdir=infra/terraform/lab init -backend=false -input=false
+          terraform -chdir=infra/terraform/lab validate
+      - name: Build the documentation (fails on broken links)
+        if: always()
+        run: task docs:build
